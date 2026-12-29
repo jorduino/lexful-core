@@ -1,0 +1,31 @@
+node_modules
+dist
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+*.icloud
+
+# IDE
+.idea
+*.swp
+*.swo
+
+# Test coverage
+coverage
+
+# Build outputs
+build
+out
+
+# Generated command index
+src/commands/index.ts
+
+# Local config
+.claude
+config.json
