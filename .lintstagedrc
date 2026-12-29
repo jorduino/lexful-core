@@ -1,6 +1,6 @@
 {
-	"*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx}": [
-		"bun run lint"
+	"*": [
+		"biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
 	],
 	"*.md": [
 		"markdownlint"
