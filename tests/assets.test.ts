@@ -93,6 +93,13 @@ describe("reading", () => {
 		expect(inOrg.map(d => d.id)).toEqual(["d1", "d2"]);
 	});
 
+	test("a missing type name gives a clear error instead of /v1/assets/undefined", async () => {
+		const { lexful, calls } = lexfulWith({});
+		const untyped = lexful as unknown as { listAssets: () => Promise<unknown> };
+		await expect(untyped.listAssets()).rejects.toThrow("asset type name is needed");
+		expect(calls).toHaveLength(0);
+	});
+
 	test("getAsset returns undefined for a missing record", async () => {
 		const { lexful } = lexfulWith({});
 		expect(await lexful.getAsset("servers", "nope")).toBeUndefined();

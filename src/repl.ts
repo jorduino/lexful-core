@@ -47,6 +47,14 @@ console.log(
 	"In scope: lexful, client, field, text, linkedIds, chunk, save(name, data), plan(), core.*\n",
 );
 
+// A promise that wasn't awaited and then fails shouldn't kill the whole session.
+process.on("unhandledRejection", error => {
+	console.error(
+		`\n${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}`,
+	);
+	console.error("(tip: put `await` in front of a call to see its result)");
+});
+
 const session = repl.start({ prompt: live ? "lexful (LIVE)> " : "lexful> " });
 Object.assign(session.context, {
 	core,

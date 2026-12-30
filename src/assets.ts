@@ -96,7 +96,7 @@ export class Lexful {
 	async *iterateAssets(type: AssetTypeName, options: ListOptions = {}): AsyncGenerator<Asset> {
 		const query: Query = { fields: "*", ...options.query };
 		if (options.references !== false) query["expand"] = "references";
-		for await (const asset of this.client.paginate<Asset>(`/v1/assets/${type}`, query)) {
+		for await (const asset of this.client.paginate<Asset>(`${typePath(type)}`, query)) {
 			if (!options.organizationId || asset.organization_id === options.organizationId) {
 				yield asset;
 			}
@@ -126,7 +126,7 @@ export class Lexful {
 	/** One record, with its links. Returns undefined if it doesn't exist (or is archived). */
 	async getAsset(type: AssetTypeName, id: string): Promise<Asset | undefined> {
 		try {
-			return await this.client.request<Asset>("GET", `/v1/assets/${type}/${id}`, {
+			return await this.client.request<Asset>("GET", `${typePath(type)}/${id}`, {
 				query: { expand: "references" },
 			});
 		} catch (error) {
@@ -143,7 +143,7 @@ export class Lexful {
 	): Promise<string | undefined> {
 		const result = await this.client.request<{ value?: unknown }>(
 			"GET",
-			`/v1/assets/${type}/${id}/secure/${property}`,
+			`${typePath(type)}/${id}/secure/${property}`,
 		);
 		const value = result?.value;
 		return value === undefined || value === null || value === "" ? undefined : String(value);
@@ -152,7 +152,7 @@ export class Lexful {
 	async getRelated(type: AssetTypeName, id: string): Promise<RelatedItem[]> {
 		const result = await this.client.request<{ items?: RelatedItem[] }>(
 			"GET",
-			`/v1/assets/${type}/${id}/related`,
+			`${typePath(type)}/${id}/related`,
 		);
 		return result?.items ?? [];
 	}
@@ -174,7 +174,7 @@ export class Lexful {
 		if (options.references) {
 			body["references"] = formatReferences(await this.assetType(type), options.references);
 		}
-		const created = await this.client.request<Asset | undefined>("POST", `/v1/assets/${type}`, {
+		const created = await this.client.request<Asset | undefined>("POST", `${typePath(type)}`, {
 			body,
 		});
 		if (created) return created;
@@ -197,7 +197,7 @@ export class Lexful {
 		if (options.references) {
 			body["references"] = formatReferences(await this.assetType(type), options.references);
 		}
-		return this.client.request<Asset | undefined>("PATCH", `/v1/assets/${type}/${id}`, {
+		return this.client.request<Asset | undefined>("PATCH", `${typePath(type)}/${id}`, {
 			body,
 		});
 	}
@@ -212,7 +212,7 @@ export class Lexful {
 		options: { reason?: string; log?: boolean; logPath?: string } = {},
 	): Promise<void> {
 		for (const batch of chunk(ids, BULK_LIMIT)) {
-			await this.client.request("DELETE", `/v1/assets/${type}`, { body: batch });
+			await this.client.request("DELETE", `${typePath(type)}`, { body: batch });
 			if (this.client.mode === "live" && options.log !== false) {
 				logArchived(type, batch, options.reason ?? "archived", options.logPath);
 			}
@@ -221,13 +221,13 @@ export class Lexful {
 
 	async restoreAssets(type: AssetTypeName, ids: readonly string[]): Promise<void> {
 		for (const batch of chunk(ids, BULK_LIMIT)) {
-			await this.client.request("POST", `/v1/assets/${type}/restore`, { body: batch });
+			await this.client.request("POST", `${typePath(type)}/restore`, { body: batch });
 		}
 	}
 
 	/** Replaces a record's related items. To add, read them with getRelated and send the union. */
 	async setRelated(type: AssetTypeName, id: string, items: RelatedItem[]): Promise<void> {
-		await this.client.request("PUT", `/v1/assets/${type}/${id}/related`, { body: items });
+		await this.client.request("PUT", `${typePath(type)}/${id}/related`, { body: items });
 	}
 
 	// --- checks --------------------------------------------------------------------------------
@@ -300,6 +300,17 @@ export class Lexful {
 }
 
 // --- standalone helpers --------------------------------------------------------------------------
+
+/** "/v1/assets/<type>", with a clear error when the type name is missing (easy to do in the REPL). */
+function typePath(type: AssetTypeName | undefined): string {
+	if (typeof type !== "string" || type.trim() === "") {
+		throw new TypeError(
+			'An asset type name is needed, e.g. lexful.listAssets("servers"). ' +
+				"List them with (await lexful.assetTypes()).map(t => t.name)",
+		);
+	}
+	return `/v1/assets/${type}`;
+}
 
 /** True for the placeholder assets `createAsset` returns in dry-run mode. */
 export function isPlaceholder(assetOrId: Asset | string): boolean {
