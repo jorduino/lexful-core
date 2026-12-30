@@ -1,3 +1,4 @@
+export * from "./analyze.ts";
 export * from "./assets.ts";
 export * from "./client.ts";
 export * from "./safety.ts";

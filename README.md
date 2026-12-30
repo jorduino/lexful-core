@@ -38,6 +38,20 @@ lexful> save("network-docs", docs)      // -> out/network-docs.json
 `lexful`, `client`, the helpers and everything else (`core.*`) are already loaded, and top-level
 `await` works. Once you find yourself typing the same thing twice, move it into a script.
 
+## Reports
+
+Both are read-only and save a CSV in `out/` (which is gitignored, like `state/`).
+
+```bash
+bun run triage                          # every document: empty / asset-like / mixed / procedure
+bun run audit                           # every custom type: how complete its records are
+bun run audit --type firewall_routers   # one type: fill rate per field, and each record's gaps
+```
+
+Both take `--org "Name"` (one org only) and `--skip "Name"` (leave an org out, repeatable).
+`audit` takes `--threshold 0.6`: a field counts as "usual" when at least that share of the type's
+records fill it in, and records missing a usual field are listed as gaps.
+
 ## Writing a script
 
 ```ts

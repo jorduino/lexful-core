@@ -13,7 +13,9 @@
 		"lint": "biome check",
 		"format": "biome check --write .",
 		"prepare": "husky",
-		"repl": "bun run src/repl.ts"
+		"repl": "bun run src/repl.ts",
+		"audit": "bun run scripts/audit.ts",
+		"triage": "bun run scripts/triage.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.12",

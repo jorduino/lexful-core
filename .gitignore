@@ -1,6 +1,12 @@
 node_modules
 dist
 .env
+.env.*
+!.env.example
+
+# Script output (client data)
+state
+backup*
 
 # Logs
 *.log
@@ -23,8 +29,6 @@ coverage
 build
 out
 
-# Generated command index
-src/commands/index.ts
 
 # Local config
 .claude
