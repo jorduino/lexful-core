@@ -12,7 +12,8 @@
 		"test": "bun test",
 		"lint": "biome check",
 		"format": "biome check --write .",
-		"prepare": "husky"
+		"prepare": "husky",
+		"repl": "bun run src/repl.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.12",
@@ -25,5 +26,8 @@
 	},
 	"engines": {
 		"bun": ">=1.5"
+	},
+	"bin": {
+		"lexful": "src/repl.ts"
 	}
 }
