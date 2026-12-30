@@ -78,7 +78,9 @@ bun run convert-docs.ts --apply   # for real
 
 | Method                                             | Does                                                                     |
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
-| `organizations()`, `writableOrganizationIds()`     | Orgs, and which ones you can write to (licensed)                         |
+| `organizations()`, `writableOrganizationIds()`     | Orgs (cached), and which ones you can write to (licensed)                |
+| `organization(idOrName)`, `orgId(name)`            | One org by ID or name (case-insensitive), or just its ID                 |
+| `organizationsByName()`, `organizationsById()`     | Maps for looking up many at once                                         |
 | `assetTypes()`, `assetType(name)`                  | Type definitions (cached; `refreshTypes()` to reload)                    |
 | `listAssets(type, opts)`, `iterateAssets(...)`     | Every record of a type, with all fields and links                        |
 | `findAssets(type, prefix \| regex, opts)`          | Records by name                                                          |

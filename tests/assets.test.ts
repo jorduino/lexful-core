@@ -121,6 +121,28 @@ describe("reading", () => {
 		await expect(lexful.assetType("nope")).rejects.toThrow('Unknown asset type "nope"');
 	});
 
+	test("finds organizations by ID or name, and caches the list", async () => {
+		const orgs = [
+			{ id: "o1", name: "Acme Test Co" },
+			{ id: "o2", name: "Globex Example" },
+		];
+		const { lexful, calls } = lexfulWith({
+			"GET /v1/organizations": () => json({ items: orgs, total: 2 }),
+		});
+		expect((await lexful.organization("o2"))?.name).toBe("Globex Example");
+		expect((await lexful.organization("  acme   TEST co "))?.id).toBe("o1");
+		expect(await lexful.organization("Nope")).toBeUndefined();
+		expect(await lexful.orgId("Globex Example")).toBe("o2");
+		await expect(lexful.orgId("Nope")).rejects.toThrow('No organization named "Nope"');
+		expect((await lexful.organizationsByName()).get("Acme Test Co")?.id).toBe("o1");
+		expect((await lexful.organizationsById()).get("o1")?.name).toBe("Acme Test Co");
+		expect(calls).toHaveLength(1);
+
+		lexful.refreshOrganizations();
+		await lexful.organizations();
+		expect(calls).toHaveLength(2);
+	});
+
 	test("writableOrganizationIds uses asset_management_usable", async () => {
 		const orgs = [
 			{ id: "o1", name: "A", ["asset_management_usable"]: true },

@@ -49,6 +49,7 @@ export interface ValidationProblem {
 export class Lexful {
 	readonly client: LexfulClient;
 	#types: Promise<Map<string, AssetType>> | undefined;
+	#orgs: Promise<Organization[]> | undefined;
 	#placeholders = 0;
 
 	constructor(client: LexfulClient) {
@@ -62,8 +63,43 @@ export class Lexful {
 
 	// --- organizations -------------------------------------------------------------------------
 
+	/** Every organization. Cached; call `refreshOrganizations()` after adding or renaming one. */
 	organizations(): Promise<Organization[]> {
-		return this.client.getAll<Organization>("/v1/organizations");
+		this.#orgs ??= this.client.getAll<Organization>("/v1/organizations");
+		return this.#orgs;
+	}
+
+	refreshOrganizations(): void {
+		this.#orgs = undefined;
+	}
+
+	/**
+	 * One organization by ID or by name (names match case-insensitively, ignoring extra spaces).
+	 * Returns undefined if there's no match.
+	 */
+	async organization(idOrName: string): Promise<Organization | undefined> {
+		const orgs = await this.organizations();
+		const wanted = normalizeName(idOrName);
+		return (
+			orgs.find(o => o.id === idOrName) ?? orgs.find(o => normalizeName(o.name) === wanted)
+		);
+	}
+
+	/** Organization ID for a name, e.g. `await lexful.orgId("Acme Test")`. Throws if unknown. */
+	async orgId(name: string): Promise<string> {
+		const org = await this.organization(name);
+		if (!org) throw new Error(`No organization named "${name}"`);
+		return org.id;
+	}
+
+	/** name -> organization, for looking up many at once. */
+	async organizationsByName(): Promise<Map<string, Organization>> {
+		return new Map((await this.organizations()).map(o => [o.name, o]));
+	}
+
+	/** id -> organization, e.g. to show org names next to asset records. */
+	async organizationsById(): Promise<Map<string, Organization>> {
+		return new Map((await this.organizations()).map(o => [o.id, o]));
 	}
 
 	/** Organization IDs you can write to right now. */
@@ -380,6 +416,10 @@ export function formatReferences(
 		out[name] = def.multiple ? ids : (ids[0] ?? null);
 	}
 	return out;
+}
+
+function normalizeName(name: string): string {
+	return name.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 function idsOf(value: unknown): string[] {
