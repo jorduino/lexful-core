@@ -245,6 +245,21 @@ describe("validate", () => {
 		expect(problems).toHaveLength(5);
 	});
 
+	test("a link with no target types (some built-in ones) doesn't crash", async () => {
+		const loose: AssetType = {
+			id: "t",
+			name: "loose",
+			properties: [],
+			references: [{ name: "anything", multiple: true }],
+		};
+		const { lexful } = lexfulWith({
+			"GET /v1/asset_types": () => json({ items: [loose], total: 1 }),
+		});
+		expect(
+			await lexful.validate("loose", {}, { anything: ["x"] }, new Map([["x", "servers"]])),
+		).toEqual([]);
+	});
+
 	test("valid input has no problems", async () => {
 		const { lexful } = lexfulWith({ "GET /v1/asset_types": typesRoute });
 		expect(

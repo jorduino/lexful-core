@@ -30,8 +30,11 @@ export interface Property {
 export interface Reference {
 	name: string;
 	display_name?: string;
-	/** More than one works in the API, but the web UI only displays links to the first. */
-	target_asset_types: string[];
+	/**
+	 * More than one works in the API, but the web UI only displays links to the first.
+	 * Missing on some built-in links, so treat it as possibly undefined.
+	 */
+	target_asset_types?: string[];
 	multiple: boolean;
 	required?: boolean;
 	description?: string;

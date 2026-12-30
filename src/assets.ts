@@ -316,10 +316,11 @@ export class Lexful {
 			}
 			for (const id of ids) {
 				const target = linkedTypes.get(id);
-				if (target && !ref.target_asset_types.includes(target)) {
+				const allowed = ref.target_asset_types ?? [];
+				if (target && allowed.length && !allowed.includes(target)) {
 					problems.push({
 						field: name,
-						message: `"${name}" can't link to ${target} (allowed: ${ref.target_asset_types.join(", ")})`,
+						message: `"${name}" can't link to ${target} (allowed: ${allowed.join(", ")})`,
 					});
 				}
 			}
